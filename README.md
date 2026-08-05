@@ -65,7 +65,7 @@ ChromaEngine/
 Open your terminal and pull the code to your local machine:
 
 ```Bash
-git clone [https://github.com/rb937/ChromaEngine](https://github.com/rb937/ChromaEngine)
+git clone https://github.com/rb937/ChromaEngine
 cd ChromaEngine
 ```
 #### Step 2: Build the Engine
