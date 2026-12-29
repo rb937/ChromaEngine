@@ -49,7 +49,7 @@
         <Button fx:id="fitButton" text="Fit" onAction="#fitImage"/>
     </HBox>
     <VBox spacing="10" styleClass="tools">
-        <HBox fx:id="filterStrip" spacing="6" alignment="CENTER"/>
+        <HBox fx:id="filterStrip" spacing="4" alignment="CENTER"/>
         <HBox alignment="CENTER_LEFT" spacing="10" minHeight="58" maxHeight="58">
             <HBox fx:id="settings" HBox.hgrow="ALWAYS" spacing="28" alignment="CENTER_LEFT">
                 <Label fx:id="hint" styleClass="muted"/>
@@ -62,13 +62,16 @@
                     <Slider fx:id="primarySlider" blockIncrement="1" prefWidth="210" />
                 </VBox>
 
-            <VBox fx:id="outlineControl" spacing="7" visible="false" managed="false">
-                <HBox alignment="CENTER_LEFT" spacing="10">
-                    <CheckBox fx:id="customColor" text="Custom color" styleClass="field-label" />
-                    <ColorPicker fx:id="outlineColor" prefWidth="125" />
-                </HBox>
-                <CheckBox fx:id="expandCanvas" text="Expand canvas" styleClass="field-label" />
-            </VBox>
+                <CheckBox fx:id="protectHighlights" text="Protect highlights" selected="true" managed="false" visible="false">
+                    <tooltip><Tooltip text="Keep bright pixels that stand out against their neighbors."/></tooltip>
+                </CheckBox>
+                <VBox fx:id="outlineControl" spacing="7" visible="false" managed="false">
+                    <HBox alignment="CENTER_LEFT" spacing="10">
+                        <CheckBox fx:id="customColor" text="Custom color" styleClass="field-label" />
+                        <ColorPicker fx:id="outlineColor" prefWidth="125" />
+                    </HBox>
+                    <CheckBox fx:id="expandCanvas" text="Expand canvas" styleClass="field-label" />
+                </VBox>
 
                 <VBox fx:id="secondaryControl" spacing="5" HBox.hgrow="ALWAYS" maxWidth="345">
                     <HBox alignment="CENTER_LEFT">

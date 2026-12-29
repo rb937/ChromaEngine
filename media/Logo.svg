@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 660" width="1280" height="660" role="img" aria-label="ChromaEngine">
+  <path fill="#249ccd" d="M67 166 A310 310 0 0 1 278 26 L203 110 Z"/>
+  <path fill="#37bada" d="M67 166 L203 110 L394 220 Z"/>
+  <path fill="#3664a6" d="M278 26 L394 220 L203 110 Z"/>
+  <path fill="#527dc1" d="M286 23 A310 310 0 0 1 537 100 L419 92 Z"/>
+  <path fill="#32acd3" d="M286 23 L419 92 L455 306 Z"/>
+  <path fill="#51469b" d="M537 100 L455 306 L419 92 Z"/>
+  <path fill="#8366ad" d="M543 106 A310 310 0 0 1 640 343 L569 249 Z"/>
+  <path fill="#647fc1" d="M543 106 L569 249 L420 415 Z"/>
+  <path fill="#583790" d="M640 343 L420 415 L569 249 Z"/>
+  <path fill="#883f98" d="M639 351 A310 310 0 0 1 511 582 L539 464 Z"/>
+  <path fill="#af5fae" d="M639 351 L539 464 L320 454 Z"/>
+  <path fill="#6b238d" d="M511 582 L320 454 L539 464 Z"/>
+  <path fill="#873e99" d="M504 587 A310 310 0 0 1 245 628 L352 573 Z"/>
+  <path fill="#aa5aa8" d="M504 587 L352 573 L223 397 Z"/>
+  <path fill="#652789" d="M245 628 L223 397 L352 573 Z"/>
+  <path fill="#6262a4" d="M237 626 A310 310 0 0 1 43 443 L145 497 Z"/>
+  <path fill="#8961a7" d="M237 626 L145 497 L207 286 Z"/>
+  <path fill="#464b95" d="M43 443 L207 286 L145 497 Z"/>
+  <path fill="#279bc8" d="M40 435 A310 310 0 0 1 63 174 L84 283 Z"/>
+  <path fill="#3fb7d9" d="M40 435 L84 283 L282 210 Z"/>
+  <path fill="#3963a5" d="M63 174 L282 210 L84 283 Z"/>
+  <text x="697" y="360" textLength="540" lengthAdjust="spacingAndGlyphs" fill="#9472cf" font-family="Segoe UI,Arial,sans-serif" font-size="78" font-weight="700">ChromaEngine</text>
+</svg>

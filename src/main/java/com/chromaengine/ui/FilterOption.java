@@ -13,7 +13,9 @@ enum FilterOption {
     EDGES("Edge Outline", "Detection threshold", 10, 240, 80, "Black  ↔  Local color", -100, 100, -100,
             EdgeOutlineFilter::new),
     AUTO_OUTLINE("Auto Outline", "Thickness (px)", 1, 8, 1, null, 0, 0, 0,
-            (primary, secondary) -> new AutoOutlineFilter((int) Math.round(primary), null));
+            (primary, secondary) -> new AutoOutlineFilter((int) Math.round(primary), null)),
+    CLEANUP("Cleanup", "Matching neighbors (min)", 2, 8, 5, null, 0, 0, 0,
+            (primary, secondary) -> new OrphanPixelFilter((int) Math.round(primary), true));
 
     private final String displayName;
     final String primaryLabel;

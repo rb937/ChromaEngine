@@ -1,5 +1,5 @@
 #  ChromaEngine
-![Logo](https://github.com/rb937/ChromaEngine/raw/main/media/Logo.png)
+![Logo](media/Logo.svg)
 
 A lightweight, non-destructive image editor and color-grading playground built from scratch in Java and JavaFX.
 
@@ -33,14 +33,17 @@ Choose **Transform > Resize image** to scale by ½×, 1×, 2×, 3×, 4× or 8×,
 * **Luminance:** Adjustable grayscale and color inversion.
 * **Vignette:** Distance-based shadow or highlight borders.
 * **Auto Outline** draws a 1 to 8 px border in transparent areas. It uses a darkened nearest sprite color by default. Select **Custom color** for a fixed color (initially black). Enable **Expand canvas** to add space on all sides, especially for sprites touching the image edges. Save as PNG to keep transparency.
+* **Cleanup** replaces an isolated pixel when enough of its eight neighbors agree (five by default). Ties and pixels with a matching RGB neighbor stay unchanged. A transparent majority can clear a stray dot. **Protect highlights** keeps bright accents by default. Lower the threshold for edges or corners.
 * **Edge Outlines:** Gaussian-smoothed Sobel detection with contour thinning, adjustable threshold, and a black-to-local-color control.
 
 ## Interface
-![Interface Demo](https://github.com/rb937/ChromaEngine/raw/main/media/demo.gif)
+![Interface Demo](media/Demo.gif)
 
-Open or drop an image, then choose one of the eight filters in the strip below the canvas. Adjust the sliders and hold **Hold for original** to compare. **Apply** keeps the preview as an edit you can undo. **Cancel** returns to the last applied edit.
+Open or drop an image, then choose one of the nine filters in the strip below the canvas. Adjust the sliders and hold **Hold for original** to compare. **Apply** keeps the preview as an edit you can undo. **Cancel** returns to the last applied edit.
 
 Use **Fit** to center the image, drag to pan, or zoom with the slider, buttons, Ctrl+wheel or pinch. The top toolbar includes transforms, history and PNG/JPEG export. Expand **Activity log** to review recent actions.
+
+The [window icon](src/main/resources/com/chromaengine/image/icon.svg) uses solid SVG paths. JavaFX renders it at six sizes for the desktop. The [README logo](media/Logo.svg) includes the wordmark.
 
 ## Project Structure
 
@@ -54,6 +57,7 @@ ChromaEngine/
 │   │       ├── PixelFilter.java     # Base interface for the rendering pipeline
 │   │       ├── BrightnessFilter.java
 │   │       ├── AutoOutlineFilter.java
+│   │       ├── OrphanPixelFilter.java
 │   │       ├── EdgeOutlineFilter.java
 │   │       ├── SaturationFilter.java
 │   │       └── VignetteFilter.java

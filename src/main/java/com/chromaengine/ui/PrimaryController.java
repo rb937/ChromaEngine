@@ -2,6 +2,7 @@ package com.chromaengine.ui;
 
 import com.chromaengine.core.ImageManager;
 import com.chromaengine.filters.AutoOutlineFilter;
+import com.chromaengine.filters.OrphanPixelFilter;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ColorPicker;
 import javafx.concurrent.Task;
@@ -48,6 +49,7 @@ public final class PrimaryController {
     @FXML private javafx.scene.layout.VBox outlineControl;
     @FXML private CheckBox expandCanvas;
     @FXML private CheckBox customColor;
+    @FXML private CheckBox protectHighlights;
     @FXML private ColorPicker outlineColor;
     @FXML private Label primaryLabel;
     @FXML private Label secondaryLabel;
@@ -91,6 +93,7 @@ public final class PrimaryController {
         secondarySlider.valueProperty().addListener((observable, oldValue, newValue) -> sliderChanged());
         outlineColor.setValue(javafx.scene.paint.Color.BLACK);
         outlineColor.disableProperty().bind(customColor.selectedProperty().not());
+        protectHighlights.setOnAction(event -> sliderChanged());
         customColor.setOnAction(event -> sliderChanged());
         expandCanvas.setOnAction(event -> sliderChanged());
         outlineColor.setOnAction(event -> sliderChanged());
@@ -116,6 +119,7 @@ public final class PrimaryController {
                 case GRAYSCALE -> "M10 2 A8 8 0 1 1 9.99 2 Z M10 2 V18 M7 4 V16 M4 6 V14";
                 case INVERT -> "M2 2 H18 V18 H2 Z M2 18 L18 2 M8 15 H15 V8";
                 case VIGNETTE -> "M2 2 H18 V18 H2 Z M10 5 A5 5 0 1 1 9.99 5 Z";
+                case CLEANUP -> "M1 3 H5 V7 H1 Z M9 11 H13 V15 H9 Z M15 1 V7 M12 4 H18 M2 15 V19 M0 17 H4";
                 case AUTO_OUTLINE -> "M1 1 H19 V19 H1 Z M6 6 H14 V14 H6 Z";
                 case EDGES -> "M1 6 V1 H6 M14 1 H19 V6 M1 14 V19 H6 M14 19 H19 V14 M5 13 L9 7 L12 11 L15 8";
             });
@@ -197,10 +201,13 @@ public final class PrimaryController {
         if (option != null) reveal.playFromStart();
         configuring = true;
         boolean outline = option == FilterOption.AUTO_OUTLINE;
+        boolean cleanup = option == FilterOption.CLEANUP;
+        boolean discrete = outline || cleanup;
+        setControlVisible(protectHighlights, cleanup);
         setControlVisible(outlineControl, outline);
         primarySlider.setSnapToTicks(false);
-        primarySlider.setMajorTickUnit(outline ? 1 : 50);
-        primarySlider.setMinorTickCount(outline ? 0 : 3);
+        primarySlider.setMajorTickUnit(discrete ? 1 : 50);
+        primarySlider.setMinorTickCount(discrete ? 0 : 3);
         setControlVisible(primaryControl, option != null && option.hasPrimaryControl());
         setControlVisible(secondaryControl, option != null && option.hasSecondaryControl());
         if (option != null) {
@@ -208,7 +215,7 @@ public final class PrimaryController {
             primarySlider.setMin(option.primaryMin);
             primarySlider.setMax(option.primaryMax);
             primarySlider.setValue(option.primaryDefault);
-            primarySlider.setSnapToTicks(outline);
+            primarySlider.setSnapToTicks(discrete);
             secondaryLabel.setText(option.secondaryLabel == null ? "" : option.secondaryLabel);
             secondarySlider.setMin(option.secondaryMin);
             secondarySlider.setMax(option.secondaryMax);
@@ -317,6 +324,9 @@ public final class PrimaryController {
         FilterOption option = selectedFilter();
         if (option == null) return;
         var filter = option.create(primarySlider.getValue(), secondarySlider.getValue());
+        if (filter instanceof OrphanPixelFilter cleanup && !protectHighlights.isSelected()) {
+            filter = new OrphanPixelFilter(cleanup.minimumAgreement(), false);
+        }
         int padding = 0;
         if (filter instanceof AutoOutlineFilter outline) {
             if (expandCanvas.isSelected()) padding = outline.thickness();
