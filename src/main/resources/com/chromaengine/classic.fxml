@@ -5,80 +5,84 @@
 
 <VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.chromaengine.ui.PrimaryController" styleClass="app-root">
-    <HBox VBox.vgrow="ALWAYS" styleClass="image-workspace">
-        <ScrollPane fx:id="imageScrollPane" fitToHeight="true" fitToWidth="true" HBox.hgrow="ALWAYS" styleClass="classic-image-scroll">
-            <StackPane minWidth="500" minHeight="420" styleClass="checkerboard">
-                <ImageView fx:id="imageView" preserveRatio="true" smooth="false" />
+    <HBox alignment="CENTER_LEFT" spacing="8" styleClass="toolbar">
+        <HBox><Label text="Chroma" styleClass="brand"/><Label text="Engine" styleClass="brand-accent"/></HBox>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button text="Open image" onAction="#openImage" styleClass="primary"/>
+        <Button fx:id="saveButton" text="Save" onAction="#saveImage" styleClass="save"/>
+        <Separator orientation="VERTICAL"/>
+        <Button fx:id="undoButton" text="↶ Undo" onAction="#undo"/>
+        <Button fx:id="redoButton" text="↷ Redo" onAction="#redo"/>
+        <MenuButton fx:id="transformMenu" text="Transform">
+            <items>
+                <MenuItem text="Rotate left 90°" onAction="#rotateLeft" />
+                <MenuItem text="Rotate right 90°" onAction="#rotateRight" />
+                <SeparatorMenuItem />
+                <MenuItem text="Flip horizontally" onAction="#flipHorizontal" />
+                <MenuItem text="Flip vertically" onAction="#flipVertical" />
+                <SeparatorMenuItem />
+                <MenuItem text="Resize nearest-neighbor" onAction="#resizeImage" />
+            </items>
+        </MenuButton>
+        <Button fx:id="resetButton" text="Reset" onAction="#resetImage" styleClass="reset"/>
+        <Button fx:id="closeButton" text="Close image" onAction="#closeImage" styleClass="danger"/>
+    </HBox>
+    <StackPane VBox.vgrow="ALWAYS" minHeight="0" styleClass="canvas">
+        <ScrollPane fx:id="imageScrollPane" fitToHeight="true" fitToWidth="true" hbarPolicy="NEVER" vbarPolicy="NEVER">
+            <StackPane minWidth="0" minHeight="0">
+                <ImageView fx:id="imageView" preserveRatio="true" smooth="false"/>
             </StackPane>
         </ScrollPane>
-        <VBox fx:id="zoomControl" alignment="CENTER" spacing="9" visible="false" managed="false"
-              minWidth="142" prefWidth="142" styleClass="zoom-rail">
-            <Label text="Zoom" styleClass="field-label" />
-            <Slider fx:id="zoomSlider" orientation="VERTICAL" min="0.1" max="4" value="1" prefHeight="165" />
-            <Label fx:id="zoomValue" text="100%" styleClass="value-pill" />
-            <Button fx:id="closeButton" text="Close image" onAction="#closeImage"
-                    wrapText="false" minWidth="118" prefWidth="118" styleClass="button-danger" />
+        <VBox fx:id="emptyState" mouseTransparent="true" alignment="CENTER" spacing="10">
+            <StackPane styleClass="image-icon" maxWidth="54" maxHeight="54" prefHeight="54">
+                <javafx.scene.shape.SVGPath styleClass="glyph" content="M2 4 H28 V26 H2 Z M2 22 L10 14 L16 20 L21 15 L28 22 M21 9 a2 2 0 1 0 0.01 0"/>
+            </StackPane>
+            <Label text="Drop an image here" styleClass="heading"/>
+            <Label text="or choose Open image" styleClass="muted"/>
         </VBox>
+    </StackPane>
+    <HBox fx:id="zoomControl" alignment="CENTER" spacing="9" styleClass="zoom">
+        <Button fx:id="compareButton" text="Hold for original"/>
+        <Separator orientation="VERTICAL"/>
+        <Button text="−" accessibleText="Zoom out" onAction="#zoomOut"/>
+        <Slider fx:id="zoomSlider" min="0.1" max="4" value="1" prefWidth="150"/>
+        <Button text="+" accessibleText="Zoom in" onAction="#zoomIn"/>
+        <Label fx:id="zoomValue" text="100%" minWidth="48"/>
+        <Button fx:id="fitButton" text="Fit" onAction="#fitImage"/>
     </HBox>
+    <VBox spacing="10" styleClass="tools">
+        <HBox fx:id="filterStrip" spacing="6" alignment="CENTER"/>
+        <HBox alignment="CENTER_LEFT" spacing="10" minHeight="58" maxHeight="58">
+            <HBox fx:id="settings" HBox.hgrow="ALWAYS" spacing="28" alignment="CENTER_LEFT">
+                <Label fx:id="hint" styleClass="muted"/>
+                <VBox fx:id="primaryControl" spacing="5" HBox.hgrow="ALWAYS" maxWidth="345">
+                    <HBox alignment="CENTER_LEFT">
+                        <Label fx:id="primaryLabel" styleClass="field-label" />
+                        <Region HBox.hgrow="ALWAYS" />
+                        <Label fx:id="primaryValue" styleClass="value-pill" />
+                    </HBox>
+                    <Slider fx:id="primarySlider" blockIncrement="1" prefWidth="210" />
+                </VBox>
 
-    <VBox spacing="14" styleClass="classic-controls">
-        <HBox alignment="CENTER" spacing="24" styleClass="classic-filter-row">
-            <VBox spacing="6">
-                <Label text="Filter" styleClass="field-label" />
-                <ComboBox fx:id="filterModeDropdown" promptText="Choose a filter" prefWidth="175" />
-            </VBox>
-
-            <VBox fx:id="primaryControl" spacing="7">
-                <HBox alignment="CENTER_LEFT">
-                    <Label fx:id="primaryLabel" styleClass="field-label" />
-                    <Region HBox.hgrow="ALWAYS" />
-                    <Label fx:id="primaryValue" styleClass="value-pill" />
-                </HBox>
-                <Slider fx:id="primarySlider" showTickMarks="true" showTickLabels="true"
-                        majorTickUnit="50" blockIncrement="1" prefWidth="210" />
-            </VBox>
-
-            <VBox fx:id="secondaryControl" spacing="7">
-                <HBox alignment="CENTER_LEFT">
-                    <Label fx:id="secondaryLabel" styleClass="field-label" />
-                    <Region HBox.hgrow="ALWAYS" />
-                    <Label fx:id="secondaryValue" styleClass="value-pill" />
-                </HBox>
-                <Slider fx:id="secondarySlider" showTickMarks="true" showTickLabels="true"
-                        majorTickUnit="50" blockIncrement="1" prefWidth="210" />
-            </VBox>
-
-        </HBox>
-
-        <HBox alignment="CENTER" spacing="10" styleClass="classic-action-bar">
-            <Button text="Open image" onAction="#openImage" styleClass="button-primary" />
-            <Button fx:id="undoButton" text="↶ Undo" onAction="#undo" />
-            <Button fx:id="redoButton" text="↷ Redo" onAction="#redo" />
-            <MenuButton fx:id="transformMenu" text="Transform" styleClass="button-secondary">
-                <items>
-                    <MenuItem text="Rotate left 90°" onAction="#rotateLeft" />
-                    <MenuItem text="Rotate right 90°" onAction="#rotateRight" />
-                    <SeparatorMenuItem />
-                    <MenuItem text="Flip horizontally" onAction="#flipHorizontal" />
-                    <MenuItem text="Flip vertically" onAction="#flipVertical" />
-                    <SeparatorMenuItem />
-                    <MenuItem text="Resize nearest-neighbor" onAction="#resizeImage" />
-                </items>
-            </MenuButton>
-            <Button fx:id="compareButton" text="Hold for original" styleClass="button-info" />
-            <Button fx:id="commitButton" text="Commit edit" onAction="#commitLayer" styleClass="button-warning" />
-            <Button fx:id="resetButton" text="Reset image" onAction="#resetImage" styleClass="button-danger" />
-            <Button fx:id="saveButton" text="Save image" onAction="#saveImage" styleClass="button-success" />
-        </HBox>
-
-        <TitledPane text="Activity log" expanded="false" animated="false" collapsible="true" styleClass="log-pane">
-            <ListView fx:id="logListView" prefHeight="105" styleClass="log-view" />
-        </TitledPane>
-
-        <HBox alignment="CENTER_LEFT" spacing="12" styleClass="classic-status-row">
-            <Label fx:id="statusLabel" text="Ready" />
-            <Region HBox.hgrow="ALWAYS" />
-            <Label fx:id="imageInfoLabel" text="No image open" styleClass="muted-label" />
+                <VBox fx:id="secondaryControl" spacing="5" HBox.hgrow="ALWAYS" maxWidth="345">
+                    <HBox alignment="CENTER_LEFT">
+                        <Label fx:id="secondaryLabel" styleClass="field-label" />
+                        <Region HBox.hgrow="ALWAYS" />
+                        <Label fx:id="secondaryValue" styleClass="value-pill" />
+                    </HBox>
+                    <Slider fx:id="secondarySlider" blockIncrement="1" prefWidth="210" />
+                </VBox>
+            </HBox>
+            <Button fx:id="cancelButton" text="Cancel" onAction="#cancelEdit"/>
+            <Button fx:id="commitButton" text="Apply" onAction="#commitLayer" styleClass="primary"/>
         </HBox>
     </VBox>
+    <TitledPane text="Activity log" expanded="false" animated="false">
+        <ListView fx:id="logListView" prefHeight="105"/>
+    </TitledPane>
+    <HBox alignment="CENTER_LEFT" spacing="12" styleClass="status">
+        <Label fx:id="statusLabel" text="Ready"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Label fx:id="imageInfoLabel" text="No image open" styleClass="muted"/>
+    </HBox>
 </VBox>

@@ -5,9 +5,17 @@ import javafx.concurrent.Task;
 import javafx.scene.image.PixelFormat;
 import javafx.scene.image.WritableImage;
 import java.util.concurrent.Executors;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.fxml.FXML;
-import javafx.scene.control.ComboBox;
+import javafx.animation.FadeTransition;
+import javafx.scene.control.ToggleButton;
+import javafx.scene.control.ToggleGroup;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.VBox;
+import javafx.scene.shape.SVGPath;
+import javafx.util.Duration;
 import javafx.scene.control.ListView;
 import javafx.scene.control.Slider;
 import javafx.scene.control.ScrollPane;
@@ -25,7 +33,13 @@ import java.util.function.BooleanSupplier;
 public final class PrimaryController {
     @FXML private ImageView imageView;
     @FXML private ScrollPane imageScrollPane;
-    @FXML private ComboBox<FilterOption> filterModeDropdown;
+    @FXML private HBox filterStrip;
+    @FXML private HBox settings;
+    @FXML private VBox emptyState;
+    @FXML private Label hint;
+    @FXML private Button cancelButton;
+    private final ToggleGroup filters = new ToggleGroup();
+    private final FadeTransition reveal = new FadeTransition(Duration.millis(135));
     @FXML private Slider primarySlider;
     @FXML private Slider secondarySlider;
     @FXML private Slider zoomSlider;
@@ -37,16 +51,16 @@ public final class PrimaryController {
     @FXML private Label statusLabel;
     @FXML private Label zoomValue;
     @FXML private ListView<String> logListView;
-    @FXML private javafx.scene.layout.VBox zoomControl;
+    @FXML private HBox zoomControl;
     @FXML private javafx.scene.layout.VBox primaryControl;
     @FXML private javafx.scene.layout.VBox secondaryControl;
-    @FXML private javafx.scene.control.Button undoButton;
-    @FXML private javafx.scene.control.Button redoButton;
-    @FXML private javafx.scene.control.Button commitButton;
-    @FXML private javafx.scene.control.Button compareButton;
-    @FXML private javafx.scene.control.Button resetButton;
-    @FXML private javafx.scene.control.Button saveButton;
-    @FXML private javafx.scene.control.Button closeButton;
+    @FXML private Button undoButton;
+    @FXML private Button redoButton;
+    @FXML private Button commitButton;
+    @FXML private Button compareButton;
+    @FXML private Button resetButton;
+    @FXML private Button saveButton;
+    @FXML private Button closeButton;
     @FXML private MenuButton transformMenu;
 
     private final ImageManager imageManager = new ImageManager();
@@ -67,9 +81,8 @@ public final class PrimaryController {
     @FXML
     public void initialize() {
         imageManager.setLogger(this::log);
-        filterModeDropdown.getItems().setAll(FilterOption.values());
+        configureStrip();
         previewDebounce.setOnFinished(event -> applyFilter());
-        filterModeDropdown.valueProperty().addListener((observable, oldValue, newValue) -> configureFilter(newValue));
         primarySlider.valueProperty().addListener((observable, oldValue, newValue) -> sliderChanged());
         secondarySlider.valueProperty().addListener((observable, oldValue, newValue) -> sliderChanged());
         zoomSlider.valueProperty().addListener((observable, oldValue, newValue) ->
@@ -83,6 +96,61 @@ public final class PrimaryController {
         configureFilter(null);
         updateActions();
         log("Ready. Open an image to begin.");
+    }
+
+    private void configureStrip() {
+        reveal.setNode(settings);
+        reveal.setFromValue(0.55);
+        reveal.setToValue(1);
+        for (FilterOption option : FilterOption.values()) {
+            SVGPath icon = new SVGPath();
+            icon.getStyleClass().add("glyph");
+            icon.setContent(switch (option) {
+                case TONE -> "M1 5 H6 M10 5 H19 M1 15 H11 M15 15 H19 M6 3 H10 V7 H6 Z M11 13 H15 V17 H11 Z";
+                case TIME_OF_DAY -> "M1 14 H19 M5 14 A5 5 0 0 1 15 14 M10 3 V6 M2 6 L4 8 M18 6 L16 8 M5 18 H15";
+                case SATURATION -> "M10 1 Q17 9 17 12 A7 7 0 1 1 3 12 Q3 9 10 1 Z M6 12 Q6 15 9 16";
+                case GRAYSCALE -> "M10 2 A8 8 0 1 1 9.99 2 Z M10 2 V18 M7 4 V16 M4 6 V14";
+                case INVERT -> "M2 2 H18 V18 H2 Z M2 18 L18 2 M8 15 H15 V8";
+                case VIGNETTE -> "M2 2 H18 V18 H2 Z M10 5 A5 5 0 1 1 9.99 5 Z";
+                case EDGES -> "M1 6 V1 H6 M14 1 H19 V6 M1 14 V19 H6 M14 19 H19 V14 M5 13 L9 7 L12 11 L15 8";
+            });
+            ToggleButton button = new ToggleButton(option.toString(), icon);
+            button.setUserData(option);
+            button.setToggleGroup(filters);
+            button.setMaxWidth(Double.MAX_VALUE);
+            HBox.setHgrow(button, Priority.ALWAYS);
+            filterStrip.getChildren().add(button);
+        }
+        filters.selectedToggleProperty().addListener((obs, old, next) -> configureFilter(selectedFilter()));
+    }
+
+    private FilterOption selectedFilter() {
+        var toggle = filters.getSelectedToggle();
+        return toggle == null ? null : (FilterOption) toggle.getUserData();
+    }
+
+    @FXML
+    private void cancelEdit() {
+        filters.selectToggle(null);
+    }
+
+    @FXML
+    private void zoomIn() { setZoom(zoomSlider.getValue() * 1.25); }
+
+    @FXML
+    private void zoomOut() { setZoom(zoomSlider.getValue() / 1.25); }
+
+    @FXML
+    private void fitImage() {
+        if (!hasImage()) return;
+        var bounds = imageScrollPane.getViewportBounds();
+        double scale = Math.min(bounds.getWidth() / imageManager.getWidth(),
+                bounds.getHeight() / imageManager.getHeight());
+        if (scale <= 0) return;
+        imageView.setTranslateX(0);
+        imageView.setTranslateY(0);
+        zoomSlider.setMin(Math.min(0.1, scale));
+        setZoom(scale);
     }
 
     private void configurePanning() {
@@ -161,6 +229,10 @@ public final class PrimaryController {
 
     private void configureFilter(FilterOption option) {
         cancelPreview();
+        cancelButton.setDisable(option == null);
+        setControlVisible(hint, option == null || !option.hasPrimaryControl());
+        hint.setText(option == null ? "Choose a filter to preview an edit" : "Invert all colors");
+        if (option != null) reveal.playFromStart();
         configuring = true;
         setControlVisible(primaryControl, option != null && option.hasPrimaryControl());
         setControlVisible(secondaryControl, option != null && option.hasSecondaryControl());
@@ -188,7 +260,7 @@ public final class PrimaryController {
         }
     }
 
-    private static void setControlVisible(javafx.scene.layout.VBox control, boolean visible) {
+    private static void setControlVisible(javafx.scene.Node control, boolean visible) {
         control.setVisible(visible);
         control.setManaged(visible);
     }
@@ -236,7 +308,7 @@ public final class PrimaryController {
             imageView.setTranslateX(0);
             imageView.setTranslateY(0);
             zoomSlider.setValue(1);
-            filterModeDropdown.getSelectionModel().clearSelection();
+            cancelEdit();
             updateImageInfo();
             statusLabel.setText("Image loaded");
             refreshImage();
@@ -275,7 +347,7 @@ public final class PrimaryController {
 
     private void applyFilter() {
         if (!hasImage()) return;
-        FilterOption option = filterModeDropdown.getValue();
+        FilterOption option = selectedFilter();
         if (option == null) return;
         var job = imageManager.previewJob(option.create(primarySlider.getValue(), secondarySlider.getValue()));
         Task<int[]> task = new Task<>() {
@@ -301,7 +373,7 @@ public final class PrimaryController {
         task.setOnFailed(event -> {
             if (pending != task) return;
             log("Preview failed: " + task.getException());
-            filterModeDropdown.getSelectionModel().clearSelection();
+            cancelEdit();
             statusLabel.setText("Preview failed");
         });
         worker.execute(task);
@@ -309,10 +381,10 @@ public final class PrimaryController {
 
     @FXML
     private void commitLayer() {
-        FilterOption option = filterModeDropdown.getValue();
+        FilterOption option = selectedFilter();
         if (busy || !hasImage() || option == null) return;
         imageManager.commitPreview();
-        filterModeDropdown.getSelectionModel().clearSelection();
+        cancelEdit();
         log(option + " committed.");
         statusLabel.setText("Edit committed");
         updateActions();
@@ -322,7 +394,7 @@ public final class PrimaryController {
     private void undo() {
         previewDebounce.stop();
         if (imageManager.undo()) {
-            filterModeDropdown.getSelectionModel().clearSelection();
+            cancelEdit();
             refreshImage();
             updateImageInfo();
             statusLabel.setText("Undid last edit");
@@ -334,7 +406,7 @@ public final class PrimaryController {
     private void redo() {
         previewDebounce.stop();
         if (imageManager.redo()) {
-            filterModeDropdown.getSelectionModel().clearSelection();
+            cancelEdit();
             refreshImage();
             updateImageInfo();
             statusLabel.setText("Redid edit");
@@ -347,7 +419,7 @@ public final class PrimaryController {
         if (hasImage()) {
             previewDebounce.stop();
             imageManager.hardReset();
-            filterModeDropdown.getSelectionModel().clearSelection();
+            cancelEdit();
             refreshImage();
             updateImageInfo();
             log("Restored the imported image.");
@@ -371,7 +443,7 @@ public final class PrimaryController {
             imageInfoLabel.setText("No image open");
             currentImageName = null;
             statusLabel.setText("Ready");
-            filterModeDropdown.getSelectionModel().clearSelection();
+            cancelEdit();
             updateActions();
         }
     }
@@ -397,12 +469,15 @@ public final class PrimaryController {
         saveButton.setDisable(busy || !loaded);
         closeButton.setDisable(!loaded);
         transformMenu.setDisable(!loaded);
-        zoomControl.setVisible(loaded);
-        zoomControl.setManaged(loaded);
+        filterStrip.setDisable(!loaded);
+        setControlVisible(emptyState, !loaded);
+        setControlVisible(closeButton, loaded);
+        setControlVisible(zoomControl, loaded);
     }
 
     void shutdown() {
         cancelPreview();
+        reveal.stop();
         worker.shutdownNow();
     }
 
@@ -467,7 +542,7 @@ public final class PrimaryController {
     private boolean prepareTransform() {
         if (!hasImage()) return false;
         previewDebounce.stop();
-        filterModeDropdown.getSelectionModel().clearSelection();
+        cancelEdit();
         return true;
     }
 
