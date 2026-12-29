@@ -13,7 +13,7 @@ public class InvertFilter implements PixelFilter {
             int g = 255 - ((argb >> 8) & 0xFF);
             int b = 255 - (argb & 0xFF);
 
-            pixels[i] = (a << 24) | (r << 16) | (g << 8) | b;
+            pixels[i] = PixelMath.argb(a, r, g, b);
         }
     }
 }

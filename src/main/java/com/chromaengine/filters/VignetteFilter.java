@@ -1,10 +1,10 @@
 package com.chromaengine.filters;
 
 public class VignetteFilter implements PixelFilter {
-    private final double intensity; // -100 to 100
+    private final double intensity;
 
     public VignetteFilter(double intensity) {
-        this.intensity = intensity / 100.0; // Normalized to -1.0 to 1.0
+        this.intensity = intensity / 100.0;
     }
 
     @Override
@@ -35,21 +35,17 @@ public class VignetteFilter implements PixelFilter {
 
                 double factor = (distance / maxDistance) * Math.abs(intensity);
 
-                if (intensity > 0) { // Black vig
+                if (intensity > 0) {
                     r = (int) (r * (1.0 - factor));
                     g = (int) (g * (1.0 - factor));
                     b = (int) (b * (1.0 - factor));
-                } else { // White vig
+                } else {
                     r = (int) (r + ((255 - r) * factor));
                     g = (int) (g + ((255 - g) * factor));
                     b = (int) (b + ((255 - b) * factor));
                 }
 
-                r = Math.min(255, Math.max(0, r));
-                g = Math.min(255, Math.max(0, g));
-                b = Math.min(255, Math.max(0, b));
-
-                pixels[i] = (a << 24) | (r << 16) | (g << 8) | b;
+                pixels[i] = PixelMath.argb(a, r, g, b);
             }
         }
     }

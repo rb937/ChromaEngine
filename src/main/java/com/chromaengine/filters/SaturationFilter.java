@@ -40,11 +40,11 @@ public class SaturationFilter implements PixelFilter {
             int finalG = (int) (gray + ((g - gray) * totalFactor));
             int finalB = (int) (gray + ((b - gray) * totalFactor));
 
-            r = Math.min(255, Math.max(0, finalR));
-            g = Math.min(255, Math.max(0, finalG));
-            b = Math.min(255, Math.max(0, finalB));
+            r = PixelMath.clamp(finalR);
+            g = PixelMath.clamp(finalG);
+            b = PixelMath.clamp(finalB);
 
-            pixels[i] = (a << 24) | (r << 16) | (g << 8) | b;
+            pixels[i] = PixelMath.argb(a, r, g, b);
         }
     }
 }
