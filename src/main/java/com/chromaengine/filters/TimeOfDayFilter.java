@@ -29,15 +29,15 @@ public class TimeOfDayFilter implements PixelFilter {
 
                 r = (int) (r * (1.0 - (0.45 * intensity)));
                 g = (int) (g * (1.0 - (0.35 * intensity)));
-                b = Math.min(255, (int) (b + (30 * intensity)));
+                b = PixelMath.clamp((int) (b + (30 * intensity)));
 
             } else if (factor > 0) {
-                r = Math.min(255, (int) (r + (50 * factor)));
-                g = Math.min(255, (int) (g + (40 * factor)));
-                b = Math.min(255, (int) (b + (10 * factor)));
+                r = PixelMath.clamp((int) (r + (50 * factor)));
+                g = PixelMath.clamp((int) (g + (40 * factor)));
+                b = PixelMath.clamp((int) (b + (10 * factor)));
             }
 
-            pixels[i] = (a << 24) | (r << 16) | (g << 8) | b;
+            pixels[i] = PixelMath.argb(a, r, g, b);
         }
     }
 }

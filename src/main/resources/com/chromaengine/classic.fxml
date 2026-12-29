@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.canvas.Canvas?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.chromaengine.ui.PrimaryController" styleClass="app-root">
+    <HBox alignment="CENTER_LEFT" spacing="8" styleClass="toolbar">
+        <javafx.scene.image.ImageView fx:id="brandIcon" fitWidth="28" fitHeight="28" preserveRatio="true"/>
+        <HBox><Label text="Chroma" styleClass="brand"/><Label text="Engine" styleClass="brand-accent"/></HBox>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button text="Open image" onAction="#openImage" styleClass="primary"/>
+        <Button fx:id="saveButton" text="Save" onAction="#saveImage" styleClass="save"/>
+        <Separator orientation="VERTICAL"/>
+        <Button fx:id="undoButton" text="↶ Undo" onAction="#undo"/>
+        <Button fx:id="redoButton" text="↷ Redo" onAction="#redo"/>
+        <Button fx:id="resetButton" text="Reset" onAction="#resetImage" styleClass="reset"/>
+        <Button fx:id="closeButton" text="Close image" onAction="#closeImage" styleClass="danger"/>
+    </HBox>
+    <StackPane VBox.vgrow="ALWAYS" minHeight="0" styleClass="canvas">
+        <Pane fx:id="workspace" minWidth="0" minHeight="0">
+            <Canvas fx:id="canvas" managed="false"/>
+        </Pane>
+        <VBox fx:id="emptyState" mouseTransparent="true" alignment="CENTER" spacing="10">
+            <StackPane styleClass="image-icon" maxWidth="54" maxHeight="54" prefHeight="54">
+                <javafx.scene.shape.SVGPath styleClass="glyph" content="M2 4 H28 V26 H2 Z M2 22 L10 14 L16 20 L21 15 L28 22 M21 9 a2 2 0 1 0 0.01 0"/>
+            </StackPane>
+            <Label text="Drop an image here" styleClass="heading"/>
+            <Label text="or choose Open image" styleClass="muted"/>
+        </VBox>
+    </StackPane>
+    <HBox fx:id="zoomControl" alignment="CENTER" spacing="9" styleClass="zoom">
+        <Button fx:id="compareButton" text="Hold for original (B)"/>
+        <Separator orientation="VERTICAL"/>
+        <Button text="−" accessibleText="Zoom out" onAction="#zoomOut"/>
+        <Slider fx:id="zoomSlider" min="0.001" max="16" value="1" prefWidth="150"/>
+        <Button text="+" accessibleText="Zoom in" onAction="#zoomIn"/>
+        <Label fx:id="zoomValue" text="100%" minWidth="48"/>
+        <Button fx:id="fitButton" text="Fit" onAction="#fitImage"/>
+    </HBox>
+    <VBox spacing="10" styleClass="tools">
+        <HBox fx:id="groupBar" minHeight="32" spacing="12" alignment="CENTER_LEFT">
+            <HBox fx:id="groups" spacing="5"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label fx:id="previewStats" styleClass="muted"/>
+            <CheckBox fx:id="highlight" text="Show changes" visible="false" managed="false"/>
+        </HBox>
+        <HBox fx:id="filterStrip" spacing="8" alignment="CENTER_LEFT" minHeight="40"/>
+        <HBox fx:id="transformMenu" spacing="8" alignment="CENTER_LEFT" minHeight="40" visible="false" managed="false">
+            <Button text="Rotate left 90°" onAction="#rotateLeft"/>
+            <Button text="Rotate right 90°" onAction="#rotateRight"/>
+            <Button text="Flip horizontally" onAction="#flipHorizontal"/>
+            <Button text="Flip vertically" onAction="#flipVertical"/>
+            <Button text="Resize image" onAction="#resizeImage"/>
+        </HBox>
+        <HBox alignment="CENTER_LEFT" spacing="10" minHeight="58" maxHeight="58">
+            <HBox fx:id="settings" HBox.hgrow="ALWAYS" spacing="16" alignment="CENTER_LEFT">
+                <Label fx:id="hint" styleClass="muted"/>
+                <HBox fx:id="replaceControls" alignment="CENTER_LEFT" spacing="9" visible="false" managed="false">
+                    <ToggleButton fx:id="eyedropper" text="Pick" accessibleText="Pick a source color from the canvas"/>
+                    <VBox spacing="3">
+                        <Label text="From" styleClass="muted"/>
+                        <ColorPicker fx:id="sourceColor" prefWidth="124"/>
+                    </VBox>
+                    <VBox spacing="3">
+                        <Label text="To" styleClass="muted"/>
+                        <ColorPicker fx:id="targetColor" prefWidth="124"/>
+                    </VBox>
+                    <CheckBox fx:id="shading" text="Keep shading" selected="true">
+                        <tooltip><Tooltip text="Keep lighter and darker variations when tolerance is above zero."/></tooltip>
+                    </CheckBox>
+                </HBox>
+                <VBox fx:id="primaryControl" spacing="5" HBox.hgrow="ALWAYS" maxWidth="345">
+                    <HBox alignment="CENTER_LEFT">
+                        <Label fx:id="primaryLabel" styleClass="field-label" />
+                        <Region HBox.hgrow="ALWAYS" />
+                        <Label fx:id="primaryValue" styleClass="value-pill" />
+                    </HBox>
+                    <Slider fx:id="primarySlider" blockIncrement="1" prefWidth="210" />
+                </VBox>
+
+                <CheckBox fx:id="dither" text="Dither" visible="false" managed="false"/>
+                <CheckBox fx:id="protectHighlights" text="Protect highlights" selected="true" managed="false" visible="false">
+                    <tooltip><Tooltip text="Keep bright pixels that stand out against their neighbors."/></tooltip>
+                </CheckBox>
+                <VBox fx:id="outlineControl" spacing="7" visible="false" managed="false">
+                    <HBox alignment="CENTER_LEFT" spacing="10">
+                        <CheckBox fx:id="customColor" text="Custom color" styleClass="field-label" />
+                        <ColorPicker fx:id="outlineColor" prefWidth="125" />
+                    </HBox>
+                    <CheckBox fx:id="expandCanvas" text="Expand canvas" styleClass="field-label" />
+                </VBox>
+
+                <VBox fx:id="secondaryControl" spacing="5" HBox.hgrow="ALWAYS" maxWidth="345">
+                    <HBox alignment="CENTER_LEFT">
+                        <Label fx:id="secondaryLabel" styleClass="field-label" />
+                        <Region HBox.hgrow="ALWAYS" />
+                        <Label fx:id="secondaryValue" styleClass="value-pill" />
+                    </HBox>
+                    <Slider fx:id="secondarySlider" blockIncrement="1" prefWidth="210" />
+                </VBox>
+            </HBox>
+            <Button fx:id="cancelButton" text="Cancel" onAction="#cancelEdit"/>
+            <Button fx:id="commitButton" text="Apply" onAction="#commitLayer" styleClass="primary"/>
+        </HBox>
+    </VBox>
+    <TitledPane text="Activity log" expanded="false" animated="false">
+        <ListView fx:id="logListView" prefHeight="105"/>
+    </TitledPane>
+    <HBox alignment="CENTER_LEFT" spacing="12" styleClass="status">
+        <Label fx:id="statusLabel" text="Ready"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Label fx:id="imageInfoLabel" text="No image open" styleClass="muted"/>
+    </HBox>
+</VBox>

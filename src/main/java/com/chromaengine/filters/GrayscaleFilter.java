@@ -22,11 +22,11 @@ public class GrayscaleFilter implements PixelFilter {
             int finalG = (int) (g * (1 - intensity) + gray * intensity);
             int finalB = (int) (b * (1 - intensity) + gray * intensity);
 
-            r = Math.min(255, Math.max(0, finalR));
-            g = Math.min(255, Math.max(0, finalG));
-            b = Math.min(255, Math.max(0, finalB));
+            r = PixelMath.clamp(finalR);
+            g = PixelMath.clamp(finalG);
+            b = PixelMath.clamp(finalB);
 
-            pixels[i] = (a << 24) | (r << 16) | (g << 8) | b;
+            pixels[i] = PixelMath.argb(a, r, g, b);
         }
     }
 }
