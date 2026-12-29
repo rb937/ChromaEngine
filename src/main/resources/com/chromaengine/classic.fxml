@@ -6,6 +6,7 @@
 <VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.chromaengine.ui.PrimaryController" styleClass="app-root">
     <HBox alignment="CENTER_LEFT" spacing="8" styleClass="toolbar">
+        <javafx.scene.image.ImageView fx:id="brandIcon" fitWidth="28" fitHeight="28" preserveRatio="true"/>
         <HBox><Label text="Chroma" styleClass="brand"/><Label text="Engine" styleClass="brand-accent"/></HBox>
         <Region HBox.hgrow="ALWAYS"/>
         <Button text="Open image" onAction="#openImage" styleClass="primary"/>
@@ -13,17 +14,6 @@
         <Separator orientation="VERTICAL"/>
         <Button fx:id="undoButton" text="↶ Undo" onAction="#undo"/>
         <Button fx:id="redoButton" text="↷ Redo" onAction="#redo"/>
-        <MenuButton fx:id="transformMenu" text="Transform">
-            <items>
-                <MenuItem text="Rotate left 90°" onAction="#rotateLeft" />
-                <MenuItem text="Rotate right 90°" onAction="#rotateRight" />
-                <SeparatorMenuItem />
-                <MenuItem text="Flip horizontally" onAction="#flipHorizontal" />
-                <MenuItem text="Flip vertically" onAction="#flipVertical" />
-                <SeparatorMenuItem />
-                <MenuItem text="Resize image" onAction="#resizeImage" />
-            </items>
-        </MenuButton>
         <Button fx:id="resetButton" text="Reset" onAction="#resetImage" styleClass="reset"/>
         <Button fx:id="closeButton" text="Close image" onAction="#closeImage" styleClass="danger"/>
     </HBox>
@@ -40,7 +30,7 @@
         </VBox>
     </StackPane>
     <HBox fx:id="zoomControl" alignment="CENTER" spacing="9" styleClass="zoom">
-        <Button fx:id="compareButton" text="Hold for original"/>
+        <Button fx:id="compareButton" text="Hold for original (B)"/>
         <Separator orientation="VERTICAL"/>
         <Button text="−" accessibleText="Zoom out" onAction="#zoomOut"/>
         <Slider fx:id="zoomSlider" min="0.001" max="16" value="1" prefWidth="150"/>
@@ -49,10 +39,37 @@
         <Button fx:id="fitButton" text="Fit" onAction="#fitImage"/>
     </HBox>
     <VBox spacing="10" styleClass="tools">
-        <HBox fx:id="filterStrip" spacing="4" alignment="CENTER"/>
+        <HBox fx:id="groupBar" minHeight="32" spacing="12" alignment="CENTER_LEFT">
+            <HBox fx:id="groups" spacing="5"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label fx:id="previewStats" styleClass="muted"/>
+            <CheckBox fx:id="highlight" text="Show changes" visible="false" managed="false"/>
+        </HBox>
+        <HBox fx:id="filterStrip" spacing="8" alignment="CENTER_LEFT" minHeight="40"/>
+        <HBox fx:id="transformMenu" spacing="8" alignment="CENTER_LEFT" minHeight="40" visible="false" managed="false">
+            <Button text="Rotate left 90°" onAction="#rotateLeft"/>
+            <Button text="Rotate right 90°" onAction="#rotateRight"/>
+            <Button text="Flip horizontally" onAction="#flipHorizontal"/>
+            <Button text="Flip vertically" onAction="#flipVertical"/>
+            <Button text="Resize image" onAction="#resizeImage"/>
+        </HBox>
         <HBox alignment="CENTER_LEFT" spacing="10" minHeight="58" maxHeight="58">
-            <HBox fx:id="settings" HBox.hgrow="ALWAYS" spacing="28" alignment="CENTER_LEFT">
+            <HBox fx:id="settings" HBox.hgrow="ALWAYS" spacing="16" alignment="CENTER_LEFT">
                 <Label fx:id="hint" styleClass="muted"/>
+                <HBox fx:id="replaceControls" alignment="CENTER_LEFT" spacing="9" visible="false" managed="false">
+                    <ToggleButton fx:id="eyedropper" text="Pick" accessibleText="Pick a source color from the canvas"/>
+                    <VBox spacing="3">
+                        <Label text="From" styleClass="muted"/>
+                        <ColorPicker fx:id="sourceColor" prefWidth="124"/>
+                    </VBox>
+                    <VBox spacing="3">
+                        <Label text="To" styleClass="muted"/>
+                        <ColorPicker fx:id="targetColor" prefWidth="124"/>
+                    </VBox>
+                    <CheckBox fx:id="shading" text="Keep shading" selected="true">
+                        <tooltip><Tooltip text="Keep lighter and darker variations when tolerance is above zero."/></tooltip>
+                    </CheckBox>
+                </HBox>
                 <VBox fx:id="primaryControl" spacing="5" HBox.hgrow="ALWAYS" maxWidth="345">
                     <HBox alignment="CENTER_LEFT">
                         <Label fx:id="primaryLabel" styleClass="field-label" />
@@ -62,6 +79,7 @@
                     <Slider fx:id="primarySlider" blockIncrement="1" prefWidth="210" />
                 </VBox>
 
+                <CheckBox fx:id="dither" text="Dither" visible="false" managed="false"/>
                 <CheckBox fx:id="protectHighlights" text="Protect highlights" selected="true" managed="false" visible="false">
                     <tooltip><Tooltip text="Keep bright pixels that stand out against their neighbors."/></tooltip>
                 </CheckBox>

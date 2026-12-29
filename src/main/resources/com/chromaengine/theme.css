@@ -100,3 +100,29 @@
 .list-view, .list-cell, .scroll-bar, .scroll-bar .track { -fx-background-color: #15171e; }
 .scroll-bar .thumb { -fx-background-color: #454b5c; }
 .list-cell:filled:selected { -fx-background-color: #403260; }
+
+#groups .toggle-button {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-text-fill: #b6bbcb;
+    -fx-padding: 5 11;
+    -fx-font-size: 13px;
+}
+#groups .toggle-button:hover { -fx-background-color: #303442; }
+#groups .toggle-button:selected { -fx-background-color: #45365f; -fx-text-fill: #eadfff; }
+#groups .toggle-button:focused { -fx-border-color: -fx-accent; }
+#filterStrip .toggle-button { -fx-padding: 8 12; -fx-font-size: 13px; -fx-graphic-text-gap: 8; }
+#previewStats { -fx-font-size: 12px; }
+.button.swatch {
+    -fx-min-width: 24;
+    -fx-max-width: 24;
+    -fx-min-height: 24;
+    -fx-max-height: 24;
+    -fx-padding: 0;
+    -fx-border-color: #ffffff44;
+    -fx-border-radius: 5;
+    -fx-background-radius: 5;
+}
+.button.swatch:hover, .button.swatch:focused { -fx-border-color: white; -fx-border-width: 2; }
+#eyedropper { -fx-padding: 7 11; }
+#filterStrip #replaceButton { -fx-max-width: 155; }

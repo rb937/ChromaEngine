@@ -1,9 +1,10 @@
 *.class
 target/
 /src/test/
-/AGENTS.md
-/PLAN.md
+AGENTS.md
+PLAN.md
 /test/
+prototype/
 
 .idea/
 .classpath

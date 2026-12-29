@@ -15,7 +15,12 @@ enum FilterOption {
     AUTO_OUTLINE("Auto Outline", "Thickness (px)", 1, 8, 1, null, 0, 0, 0,
             (primary, secondary) -> new AutoOutlineFilter((int) Math.round(primary), null)),
     CLEANUP("Cleanup", "Matching neighbors (min)", 2, 8, 5, null, 0, 0, 0,
-            (primary, secondary) -> new OrphanPixelFilter((int) Math.round(primary), true));
+            (primary, secondary) -> new OrphanPixelFilter((int) Math.round(primary), true)),
+    PIXEL_ART("Pixel Art", "Block (px)", 1, 64, 4, "Palette size", 4, 64, 16,
+            (block, colors) -> new PixelArtFilter((int) Math.round(block), (int) Math.round(colors), false)),
+    LIGHTING("Lighting", "Light angle (°)", 0, 360, 135, "Strength (%)", 0, 100, 55, LightingFilter::new),
+    REPLACE("Replace Color", "Tolerance (%)", 0, 100, 0, null, 0, 0, 0,
+            (primary, secondary) -> { throw new IllegalStateException("Source and target colors required"); });
 
     private final String displayName;
     final String primaryLabel;

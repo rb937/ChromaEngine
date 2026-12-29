@@ -17,6 +17,8 @@ final class ImageCanvas {
     private final ImagePattern checks = checkerboard();
     private Image image;
     private double x, y, mouseX, mouseY;
+    private java.util.function.BiConsumer<Integer,Integer> picker;
+    private boolean sampling;
     private boolean fitting;
     private boolean settingZoom;
 
@@ -45,17 +47,43 @@ final class ImageCanvas {
             e.consume();
         });
         canvas.setOnMousePressed(e -> {
+            sampling = picker != null && e.isPrimaryButtonDown();
+            if (sampling) {
+                pick(e.getX(), e.getY());
+                return;
+            }
             mouseX = e.getX() - x;
             mouseY = e.getY() - y;
             if (image != null) canvas.setCursor(Cursor.CLOSED_HAND);
         });
-        canvas.setOnMouseDragged(e -> pan(e.getX() - mouseX, e.getY() - mouseY));
-        canvas.setOnMouseReleased(e -> canvas.setCursor(image == null ? Cursor.DEFAULT : Cursor.OPEN_HAND));
+        canvas.setOnMouseDragged(e -> {
+            if (!sampling) pan(e.getX() - mouseX, e.getY() - mouseY);
+        });
+        canvas.setOnMouseReleased(e -> {
+            sampling = false;
+            updateCursor();
+        });
+    }
+
+    void setPicker(java.util.function.BiConsumer<Integer,Integer> picker) {
+        this.picker = picker;
+        updateCursor();
+    }
+
+    void pick(double px, double py) {
+        if (picker == null || image == null) return;
+        int ix = (int) Math.floor((px - Math.round(x)) / zoom.getValue());
+        int iy = (int) Math.floor((py - Math.round(y)) / zoom.getValue());
+        if (ix >= 0 && iy >= 0 && ix < image.getWidth() && iy < image.getHeight()) picker.accept(ix, iy);
+    }
+
+    private void updateCursor() {
+        canvas.setCursor(image == null ? Cursor.DEFAULT : picker == null ? Cursor.OPEN_HAND : Cursor.CROSSHAIR);
     }
 
     void show(Image next) {
         image = next;
-        canvas.setCursor(next == null ? Cursor.DEFAULT : Cursor.OPEN_HAND);
+        updateCursor();
         draw();
     }
 

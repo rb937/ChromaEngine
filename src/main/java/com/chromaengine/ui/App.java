@@ -20,6 +20,10 @@ public class App extends Application {
 
     @Override
     public void start(Stage stage) throws IOException {
+        openEditor(stage);
+    }
+
+    PrimaryController openEditor(Stage stage) throws IOException {
         var loader = new FXMLLoader(App.class.getResource("/com/chromaengine/classic.fxml"));
         Scene scene = new Scene(loader.load(), 1100, 820);
         PrimaryController controller = loader.getController();
@@ -27,10 +31,16 @@ public class App extends Application {
         scene.getStylesheets().add(App.class.getResource("/com/chromaengine/theme.css").toExternalForm());
         stage.setTitle("ChromaEngine");
         addIcons(stage);
+        javafx.scene.image.ImageView brand = (javafx.scene.image.ImageView) loader.getNamespace().get("brandIcon");
+        brand.setImage(stage.getIcons().get(1));
         stage.setScene(scene);
+        controller.configureWindow(stage);
         stage.setMinWidth(980);
         stage.setMinHeight(680);
         stage.show();
+        var icons = java.util.List.copyOf(stage.getIcons());
+        javafx.application.Platform.runLater(() -> stage.getIcons().setAll(icons));
+        return controller;
     }
 
     static void addIcons(Stage stage) throws IOException {
@@ -63,7 +73,10 @@ public class App extends Application {
         for (int size : new int[]{16, 32, 48, 64, 128, 256}) {
             params.setTransform(new Scale(size / side, size / side));
             params.setViewport(new Rectangle2D(0, 0, size, size));
-            stage.getIcons().add(mark.snapshot(params, null));
+            var raster = javafx.embed.swing.SwingFXUtils.fromFXImage(mark.snapshot(params, null), null);
+            var encoded = new java.io.ByteArrayOutputStream();
+            javax.imageio.ImageIO.write(raster, "png", encoded);
+            stage.getIcons().add(new javafx.scene.image.Image(new java.io.ByteArrayInputStream(encoded.toByteArray())));
         }
     }
 }

@@ -1,6 +1,8 @@
 package com.chromaengine.core;
 
 import com.chromaengine.filters.PixelFilter;
+import com.chromaengine.filters.Palette;
+import com.chromaengine.filters.PixelArtFilter;
 import java.util.function.Supplier;
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
@@ -22,6 +24,7 @@ public class ImageManager {
     private int[] displayPixelData;
     private int[] originalPixelData;
     private ImageState trueOriginalState;
+    private ImageState savedState;
     private int width;
     private int height;
     private final Deque<ImageState> undoHistory = new ArrayDeque<>();
@@ -59,6 +62,7 @@ public class ImageManager {
 
             originalPixelData = displayPixelData.clone();
             trueOriginalState = snapshot(displayPixelData, width, height);
+            savedState = trueOriginalState;
             undoHistory.clear();
             redoHistory.clear();
 
@@ -73,7 +77,16 @@ public class ImageManager {
         }
     }
 
+    public boolean hasUnsavedChanges() {
+        return currentImage != null && (getWidth() != savedState.width() || getHeight() != savedState.height()
+                || !Arrays.equals(displayPixelData, savedState.pixels()));
+    }
+
     public boolean saveImage(String filePath, String format) {
+        return saveImage(filePath, format, 1);
+    }
+
+    public boolean saveImage(String filePath, String format, int scale) {
 
         try {
             if (currentImage == null) {
@@ -83,13 +96,35 @@ public class ImageManager {
 
             File outputFile = new File(Objects.requireNonNull(filePath, "filePath"));
             String normalizedFormat = Objects.requireNonNull(format, "format").toLowerCase(Locale.ROOT);
+            if (scale != 1 && scale != 2 && scale != 4 && scale != 8) {
+                throw new IllegalArgumentException("Unsupported scale");
+            }
+            int w = Math.multiplyExact(getWidth(), scale), h = Math.multiplyExact(getHeight(), scale);
+            if (scale > 1 && ((long) w * h > 100_000_000 || w > 32768 || h > 32768)) {
+                throw new IllegalArgumentException("Export exceeds 32,768 px per side or 100 MP");
+            }
             BufferedImage imageToWrite = currentImage;
+            if (scale > 1) {
+                imageToWrite = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+                int[] output = ((DataBufferInt) imageToWrite.getRaster().getDataBuffer()).getData();
+                for (int y = 0; y < getHeight(); y++) {
+                    int row = y * scale * w;
+                    for (int x = 0; x < getWidth(); x++) {
+                        int start = row + x * scale;
+                        Arrays.fill(output, start, start + scale, displayPixelData[y * getWidth() + x]);
+                    }
+                    for (int line = 1; line < scale; line++) {
+                        System.arraycopy(output, row, output, row + line * w, w);
+                    }
+                }
+            }
 
             if (normalizedFormat.equals("jpg") || normalizedFormat.equals("jpeg")) {
-                imageToWrite = new BufferedImage(getWidth(), getHeight(), BufferedImage.TYPE_INT_RGB);
+                BufferedImage source = imageToWrite;
+                imageToWrite = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB);
                 Graphics2D graphics = imageToWrite.createGraphics();
                 try {
-                    graphics.drawImage(currentImage, 0, 0, null);
+                    graphics.drawImage(source, 0, 0, null);
                 } finally {
                     graphics.dispose();
                 }
@@ -101,7 +136,9 @@ public class ImageManager {
                 return false;
             }
 
-            logger.log("Successfully exported image to: " + filePath);
+            savedState = hasPreviewChanges() ? snapshot(displayPixelData, getWidth(), getHeight())
+                    : new ImageState(width, height, originalPixelData);
+            logger.log("Exported at " + scale + "× to " + filePath);
             return true;
 
         } catch (IOException | RuntimeException e) {
@@ -132,13 +169,55 @@ public class ImageManager {
         redoHistory.clear();
     }
 
-    public record Preview(int width, int height, int[] pixels) {}
+    public int sampleCommitted(int x, int y) {
+        if (x < 0 || y < 0 || x >= width || y >= height) return 0;
+        return originalPixelData[y * width + x];
+    }
+
+    public Supplier<Palette> paletteJob() {
+        int[] committed = originalPixelData;
+        return () -> Palette.extract(committed);
+    }
+
+    public record Preview(int width, int height, int[] pixels, int changed, int[] highlights) {
+        Preview(int width, int height, int[] pixels) {
+            this(width, height, pixels, -1, null);
+        }
+    }
+
+    public Supplier<Preview> previewJob(PixelFilter filter, int padding, boolean highlight) {
+        var job = previewJob(filter, padding);
+        int[] committed = originalPixelData;
+        int w = width, h = height;
+        return () -> {
+            var result = job.get();
+            if (result.width() != w + padding * 2 || result.height() != h + padding * 2) return result;
+            int[] mask = highlight ? new int[result.pixels().length] : null;
+            int changed = 0;
+            for (int y = 0; y < result.height(); y++) {
+                if (Thread.currentThread().isInterrupted()) throw new java.util.concurrent.CancellationException();
+                for (int x = 0; x < result.width(); x++) {
+                    int i = y * result.width() + x;
+                    int before = x < padding || y < padding || x >= w + padding || y >= h + padding
+                            ? 0 : committed[(y - padding) * w + x - padding];
+                    boolean different = result.pixels()[i] != before;
+                    if (different) changed++;
+                    if (highlight) mask[i] = different ? 0xffff427e : (before & 0xff000000) | ((before & 0xfcfcfc) >>> 2);
+                }
+            }
+            return new Preview(result.width(), result.height(), result.pixels(), changed, mask);
+        };
+    }
 
     public Supplier<Preview> previewJob(PixelFilter filter, int padding) {
         int[] committed = originalPixelData;
         int w = width;
         int h = height;
         return () -> {
+            if (filter instanceof PixelArtFilter art) {
+                return new Preview(Math.ceilDiv(w, art.block()), Math.ceilDiv(h, art.block()),
+                        art.downsample(committed, w, h));
+            }
             int outWidth = w + 2 * padding;
             int outHeight = h + 2 * padding;
             int[] result;
@@ -212,6 +291,7 @@ public class ImageManager {
         displayPixelData = null;
         originalPixelData = null;
         trueOriginalState = null;
+        savedState = null;
         undoHistory.clear();
         redoHistory.clear();
         width = 0;
