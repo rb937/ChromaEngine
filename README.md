@@ -36,7 +36,9 @@ I wanted a lightweight, custom-built tool that could mathematically process my g
 ## Interface
 ![Interface Demo](https://github.com/rb937/ChromaEngine/raw/main/media/demo.gif)
 
-The editor includes a dedicated image canvas, bottom filter controls, undo/redo controls, zoom and pan, non-destructive previews, and PNG/JPEG export.
+Open or drop an image, then choose one of the eight filters in the strip below the canvas. Adjust the sliders and hold **Hold for original** to compare. **Apply** keeps the preview as an edit you can undo. **Cancel** returns to the last applied edit.
+
+Use **Fit** to center the image, drag to pan, or zoom with the slider, buttons, Ctrl+wheel or pinch. The top toolbar includes transforms, history and PNG/JPEG export. Expand **Activity log** to review recent actions.
 
 ## Project Structure
 
