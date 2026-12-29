@@ -2,7 +2,6 @@ package com.chromaengine.ui;
 
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
-import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.image.Image;
 import javafx.stage.Stage;
@@ -11,19 +10,18 @@ import java.io.IOException;
 
 public class App extends Application {
 
-    private static Scene scene;
-
     @Override
     public void start(Stage stage) throws IOException {
-        scene = new Scene(loadFXML("/com/chromaengine/primary.fxml"), 1000, 800);
-        stage.setTitle("ChromaEngine - Developer Build");
+        var loader = new FXMLLoader(App.class.getResource("/com/chromaengine/classic.fxml"));
+        Scene scene = new Scene(loader.load(), 1100, 820);
+        PrimaryController controller = loader.getController();
+        stage.setOnHidden(event -> controller.shutdown());
+        scene.getStylesheets().add(App.class.getResource("/com/chromaengine/theme.css").toExternalForm());
+        stage.setTitle("ChromaEngine");
         stage.getIcons().add(new Image(getClass().getResourceAsStream("/com/chromaengine/image/icon.png")));
         stage.setScene(scene);
+        stage.setMinWidth(980);
+        stage.setMinHeight(680);
         stage.show();
-    }
-
-    private static Parent loadFXML(String fxml) throws IOException {
-        FXMLLoader fxmlLoader = new FXMLLoader(App.class.getResource(fxml));
-        return fxmlLoader.load();
     }
 }

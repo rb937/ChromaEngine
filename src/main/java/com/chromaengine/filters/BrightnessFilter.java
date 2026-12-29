@@ -18,11 +18,11 @@ public class BrightnessFilter implements PixelFilter {
             if (a == 0)
                 continue;
 
-            int r = Math.min(255, Math.max(0, ((argb >> 16) & 0xFF) + offset));
-            int g = Math.min(255, Math.max(0, ((argb >> 8) & 0xFF) + offset));
-            int b = Math.min(255, Math.max(0, (argb & 0xFF) + offset));
+            int r = PixelMath.clamp(((argb >> 16) & 0xFF) + offset);
+            int g = PixelMath.clamp(((argb >> 8) & 0xFF) + offset);
+            int b = PixelMath.clamp((argb & 0xFF) + offset);
 
-            pixels[i] = (a << 24) | (r << 16) | (g << 8) | b;
+            pixels[i] = PixelMath.argb(a, r, g, b);
         }
     }
 }

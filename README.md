@@ -1,9 +1,9 @@
 #  ChromaEngine
 ![Logo](https://github.com/rb937/ChromaEngine/raw/main/media/Logo.png)
 
-A high-performance, non-destructive image manipulation and color-grading engine built from scratch in Java.
+A lightweight, non-destructive image editor and color-grading playground built from scratch in Java and JavaFX.
 
-ChromaEngine bypasses standard high-level image processing libraries (like OpenCV or AWT's built-in filters) to perform **direct-memory bitwise processing** on ARGB channels. By manipulating raw 1D integer arrays in memory, the engine achieves instantaneous, real-time pixel processing suitable for both professional photo editing and 2D pixel-art asset preparation.
+ChromaEngine bypasses high-level filtering libraries such as OpenCV and operates directly on Java-managed `int[]` ARGB buffers. The result is a compact processing core that is easy to understand, test, and extend for photo editing and 2D pixel-art workflows.
 
 ## Why I Built This
 
@@ -13,24 +13,29 @@ I wanted a lightweight, custom-built tool that could mathematically process my g
 
 ## Core Architecture & Features
 
-* **Direct Memory Access:** Extracts and mutates raw `int[]` pixel arrays, reducing memory overhead and allowing O(n) processing speeds across millions of pixels.
-* **Non-Destructive Pipeline:** Utilizes a multi-array memory cache to preserve original image data, allowing for real-time slider previews without destructive compounding or bitwise overflow artifacts.
-* **Convolution Matrices:** Implements custom 3x3 kernels to perform spatial filtering for multi-pass Gaussian Blurs and Edge Sharpening.
+* **Direct Pixel Buffers:** Extracts and mutates `int[]` ARGB data with O(n) color transforms.
+* **Non-Destructive Preview:** Keeps imported, committed, and preview buffers separate so slider changes do not compound.
+* **Edit History:** Maintains a bounded undo/redo history for committed edits.
 * **Spatial Algorithms:** Utilizes Pythagorean distance-from-center calculations to dynamically generate cinematic Vignettes (both shadow and highlight borders).
 * **Perceptual Luminance:** Implements industry-standard human-eye perception weights (`0.299 R + 0.587 G + 0.114 B`) for true Grayscale conversion and smart Vibrance/Saturation multipliers.
+* **Responsive Preview Controls:** Processes previews on a single background worker, discards stale results and supports press-and-hold original comparison.
+* **Session Convenience:** Remembers the last folder used for opening or exporting while the application remains open.
+* **Image Transforms:** Undoable 90° rotation, horizontal/vertical flip, and nearest-neighbor resize.
+* **Canvas Input:** Drag-and-drop loading, Ctrl+wheel zoom, and touchpad pinch zoom.
 
 ## Included Tools
 
-* **Time of Day:** Dynamic linear interpolation (Lerp) to simulate ambient midnight shadows or harsh midday sunlight, along with a brightness slider for extra control.
-* **Focus:** 3x3 Convolution matrix routing for sharpening edges or blurring details.
-* **Vignette:** Distance-based shadowing and highlight borders.
-* **Luminance:** True Grayscale and rapid Bitwise Color Inversion.
-* **Color Space:** Smart Vibrance (targeting muted colors) and flat Saturation multipliers.
+* **Tone:** Contrast and brightness adjustments.
+* **Time of Day:** Simulates cool night shadows and warm daylight, with an additional brightness control.
+* **Color:** Saturation and smart vibrance controls.
+* **Luminance:** Adjustable grayscale and color inversion.
+* **Vignette:** Distance-based shadow or highlight borders.
+* **Edge Outlines:** Gaussian-smoothed Sobel detection with contour thinning, adjustable threshold, and a black-to-local-color control.
 
 ## Interface
-![Interface Demo](https://github.com/rb937/ChromaEngine/raw/main/media/Demo.gif)
+![Interface Demo](https://github.com/rb937/ChromaEngine/raw/main/media/demo.gif)
 
-*(Note: If the video does not play you can watch the demo at \media\demo.gif)
+The editor includes a dedicated image canvas, bottom filter controls, undo/redo controls, zoom and pan, non-destructive previews, and PNG/JPEG export.
 
 ## Project Structure
 
@@ -38,26 +43,24 @@ I wanted a lightweight, custom-built tool that could mathematically process my g
 ChromaEngine/
 ├── src/main/
 │   ├── java/com/chromaengine/
-│   │   ├── App.java                 # Main application launcher
-│   │   ├── PrimaryController.java   # JavaFX UI event router
-│   │   ├── ImageManager.java        # Core memory manager & true-original backups
+│   │   ├── ui/                      # JavaFX application, controller and filter registry
+│   │   ├── core/                    # Image state, history and logging
 │   │   └── filters/                 # Custom bitwise mathematical algorithms
 │   │       ├── PixelFilter.java     # Base interface for the rendering pipeline
 │   │       ├── BrightnessFilter.java
-│   │       ├── ConvolutionFilter.java # 3x3 kernel math for blur/sharpen
-│   │       ├── GrayscaleFilter.java
-│   │       ├── SaturationFilter.java  # Smart vibrance & saturation
-│   │       ├── TimeOfDayFilter.java
-│   │       └── VignetteFilter.java    # Distance-from-center spatial math
+│   │       ├── EdgeOutlineFilter.java
+│   │       ├── SaturationFilter.java
+│   │       └── VignetteFilter.java
 │   └── resources/com/chromaengine/
-│       └── primary.fxml             # XML layout for the dynamic UI
+│       ├── classic.fxml              # Main editor layout
+│       └── theme.css                # JavaFX theme
 ├── .gitignore                       # Target exclusions and IDE settings
 ├── pom.xml                          # Maven build configuration and dependencies
 └── README.md                        # Project documentation
 ```
 ## Installation & Setup
 ### Prerequisites
-* **Java Development Kit (JDK):** Version 11 or higher (recommended for JavaFX)
+* **Java Development Kit (JDK):** Java 21 or newer
 
 * **Build Tool:** Apache Maven
 
@@ -74,8 +77,23 @@ Use Maven to clean the directory, resolve any dependencies, and compile the cust
 ```Bash
 mvn clean compile
 ```
+The local JUnit suite is excluded from Git. A fresh clone has no tests. With local tests present, run
+
+```Bash
+mvn test
+```
 #### Step 3: Launch the Application
 Once the Java classes are compiled, launch the JavaFX rendering UI
 ```Bash
 mvn javafx:run
 ```
+
+### Create a self-contained app
+
+Use JavaFX's modular runtime-image packaging instead of a shaded/fat JAR:
+
+```Bash
+mvn clean javafx:jlink
+```
+
+On Windows, launch the result with `target\chromaengine-runtime\bin\chromaengine.bat`.
