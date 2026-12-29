@@ -23,14 +23,11 @@ import javafx.scene.control.ListView;
 import javafx.scene.control.Slider;
 import javafx.scene.layout.Pane;
 import javafx.scene.control.MenuButton;
-import javafx.scene.control.TextInputDialog;
-import javafx.scene.control.Alert;
 import javafx.scene.canvas.Canvas;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 
 import java.io.File;
-import java.util.Optional;
 import java.util.function.BooleanSupplier;
 
 public final class PrimaryController {
@@ -492,25 +489,11 @@ public final class PrimaryController {
 
     @FXML
     private void resizeImage() {
-        if (!prepareTransform()) return;
-        TextInputDialog dialog = new TextInputDialog(imageManager.getWidth() + " x " + imageManager.getHeight());
-        dialog.initOwner(stage());
-        dialog.setTitle("Nearest-neighbor resize");
-        dialog.setHeaderText("Enter the new image dimensions");
-        dialog.setContentText("Width × height:");
-        Optional<String> input = dialog.showAndWait();
-        if (input.isEmpty()) return;
-        try {
-            String[] parts = input.get().trim().toLowerCase(java.util.Locale.ROOT).split("\\s*[x×,]\\s*");
-            if (parts.length != 2) throw new IllegalArgumentException();
-            int newWidth = Integer.parseInt(parts[0]);
-            int newHeight = Integer.parseInt(parts[1]);
-            validateDimensions(newWidth, newHeight);
-            finishTransform("Resized with nearest-neighbor sampling",
-                    imageManager.resizeNearestNeighbor(newWidth, newHeight));
-        } catch (IllegalArgumentException | ArithmeticException exception) {
-            showInputError("Use positive dimensions such as 320 x 180.");
-        }
+        if (!hasImage()) return;
+        var dialog = new ResizeDialog(stage(), imageManager.getCommittedWidth(), imageManager.getCommittedHeight());
+        dialog.showAndWait().ifPresent(size -> applyTransform(
+                "Resized to " + size.width() + " × " + size.height() + " px",
+                () -> imageManager.resizeNearestNeighbor(size.width(), size.height())));
     }
 
     private void applyTransform(String message, BooleanSupplier operation) {
@@ -534,20 +517,6 @@ public final class PrimaryController {
         updateActions();
         statusLabel.setText(message);
         log(message + ".");
-    }
-
-    private static void validateDimensions(int width, int height) {
-        if (width < 1 || height < 1 || width > 32768 || height > 32768
-                || Math.multiplyExact((long) width, (long) height) > 100_000_000L) {
-            throw new IllegalArgumentException();
-        }
-    }
-
-    private void showInputError(String message) {
-        Alert alert = new Alert(Alert.AlertType.ERROR, message);
-        alert.initOwner(stage());
-        alert.setHeaderText("Invalid transform values");
-        alert.showAndWait();
     }
 
     private void updateImageInfo() {

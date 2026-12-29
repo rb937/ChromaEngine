@@ -21,7 +21,7 @@
                 <MenuItem text="Flip horizontally" onAction="#flipHorizontal" />
                 <MenuItem text="Flip vertically" onAction="#flipVertical" />
                 <SeparatorMenuItem />
-                <MenuItem text="Resize nearest-neighbor" onAction="#resizeImage" />
+                <MenuItem text="Resize image" onAction="#resizeImage" />
             </items>
         </MenuButton>
         <Button fx:id="resetButton" text="Reset" onAction="#resetImage" styleClass="reset"/>

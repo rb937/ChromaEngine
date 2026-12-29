@@ -227,6 +227,10 @@ public class ImageManager {
         return currentImage;
     }
 
+    public int getCommittedWidth() { return width; }
+
+    public int getCommittedHeight() { return height; }
+
     public int getWidth() {
         return currentImage == null ? 0 : currentImage.getWidth();
     }

@@ -23,6 +23,8 @@ I wanted a lightweight, custom-built tool that could mathematically process my g
 * **Image Transforms:** Undoable 90° rotation, horizontal/vertical flip, and nearest-neighbor resize.
 * **Canvas:** Drop an image to fit it to the workspace. Drag or scroll to pan. Ctrl+wheel and pinch zoom around the pointer up to 16x. Smaller axes stay centered. Nearest-neighbor rendering keeps sprites sharp and the transparency checkerboard stays out of exports.
 
+Choose **Transform > Resize image** to scale by ½×, 1×, 2×, 3×, 4× or 8×, or enter custom dimensions. The 16 to 512 px presets size the longest side. Clear **Keep aspect ratio** for square presets or independent dimensions. Resize uses the last applied image, so apply a filter first to keep it.
+
 ## Included Tools
 
 * **Tone:** Contrast and brightness adjustments.
